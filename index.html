@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniFlow - LU’s Smart Service & Payment Management System
+</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for Icons (Replaces Lucide-react for standalone HTML) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel to compile JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Hide scrollbar for a clean mobile look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 font-sans selection:bg-blue-100 p-4 min-h-screen flex items-center justify-center">
+    
+    <!-- React App Mount Point -->
+    <div id="root" class="w-full max-w-[430px]"></div>
+
+    <!-- React Application Code -->
+    <script type="text/babel">
+        const { useState } = React;
+
+        const App = () => {
+            const [currentSlide, setCurrentSlide] = useState(0);
+            const [touchStart, setTouchStart] = useState(null);
+            const [touchEnd, setTouchEnd] = useState(null);
+
+            const slides = [
+                { id: 'splash', type: 'splash' },
+                { id: 'login', type: 'login' },
+                { id: 'dashboard', type: 'dashboard' },
+                { id: 'services', type: 'services' },
+                { id: 'payments', type: 'payments' },
+                { id: 'appointments', type: 'appointments' },
+                { id: 'profile', type: 'profile' },
+            ];
+
+            const minSwipeDistance = 50;
+
+            const onTouchStart = (e) => {
+                setTouchEnd(null);
+                setTouchStart(e.targetTouches[0].clientX);
+            };
+
+            const onTouchMove = (e) => setTouchEnd(e.targetTouches[0].clientX);
+
+            const onTouchEnd = () => {
+                if (!touchStart || !touchEnd) return;
+                const distance = touchStart - touchEnd;
+                const isLeftSwipe = distance > minSwipeDistance;
+                const isRightSwipe = distance < -minSwipeDistance;
+
+                if (isLeftSwipe && currentSlide < slides.length - 1) {
+                    setCurrentSlide(prev => prev + 1);
+                }
+                if (isRightSwipe && currentSlide > 0) {
+                    setCurrentSlide(prev => prev - 1);
+                }
+            };
+
+            const nextSlide = () => {
+                if (currentSlide < slides.length - 1) setCurrentSlide(currentSlide + 1);
+            };
+
+            const prevSlide = () => {
+                if (currentSlide > 0) setCurrentSlide(currentSlide - 1);
+            };
+
+            return (
+                <div className="relative w-full h-[850px] max-h-[90vh] bg-white rounded-[3rem] shadow-2xl overflow-hidden border-[8px] border-slate-800">
+                    
+                    {/* Carousel Container */}
+                    <div 
+                        className="flex h-full transition-transform duration-500 ease-out"
+                        style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+                        onTouchStart={onTouchStart}
+                        onTouchMove={onTouchMove}
+                        onTouchEnd={onTouchEnd}
+                    >
+                        {slides.map((slide, index) => (
+                            <div key={slide.id} className="w-full h-full flex-shrink-0 relative">
+                                <SlideContent type={slide.type} onAction={nextSlide} />
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Navigation Indicators */}
+                    {currentSlide > 0 && (
+                        <div className="absolute bottom-10 left-0 right-0 flex flex-col items-center gap-6 pointer-events-none">
+                            <div className="flex gap-2 pointer-events-auto">
+                                {slides.map((_, idx) => (
+                                    <div 
+                                        key={idx}
+                                        onClick={() => setCurrentSlide(idx)}
+                                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                                            currentSlide === idx ? 'w-8 bg-blue-600' : 'w-2 bg-slate-200'
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Side Navigation Arrows (Desktop view / Manual) */}
+                    {currentSlide > 0 && (
+                        <>
+                            <button 
+                                onClick={prevSlide}
+                                className={`absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full bg-white/80 shadow-lg border border-slate-100 transition-opacity ${currentSlide === 0 ? 'opacity-0' : 'opacity-100'}`}
+                            >
+                                <i className="fa-solid fa-chevron-left text-slate-600"></i>
+                            </button>
+                            <button 
+                                onClick={nextSlide}
+                                className={`absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full bg-white/80 shadow-lg border border-slate-100 transition-opacity ${currentSlide === slides.length - 1 ? 'opacity-0' : 'opacity-100'}`}
+                            >
+                                <i className="fa-solid fa-chevron-right text-slate-600"></i>
+                            </button>
+                        </>
+                    )}
+                </div>
+            );
+        };
+
+        const SlideContent = ({ type, onAction }) => {
+            switch (type) {
+                case 'splash':
+                    return (
+                        <div className="h-full bg-gradient-to-br from-blue-600 to-indigo-700 flex flex-col items-center justify-center text-white p-8">
+                            <div className="w-24 h-24 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center mb-6 animate-pulse">
+                                <i className="fa-solid fa-graduation-cap text-5xl text-white"></i>
+                            </div>
+                            <h1 className="text-4xl font-bold tracking-tight mb-2">UniFlow</h1>
+                            <p className="text-blue-100 text-lg opacity-80 mb-12">Smart Service System</p>
+                            <div className="flex gap-1.5">
+                                {[0, 1, 2].map(i => (
+                                    <div key={i} className="w-2 h-2 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: `${i * 0.2}s` }}></div>
+                                ))}
+                            </div>
+                            <button 
+                                onClick={onAction}
+                                className="mt-16 px-8 py-4 bg-white text-blue-600 font-semibold rounded-2xl shadow-xl hover:scale-105 transition-transform"
+                            >
+                                Get Started
+                            </button>
+                        </div>
+                    );
+
+                case 'login':
+                    return (
+                        <div className="h-full bg-slate-50 p-8 flex flex-col justify-center">
+                            <div className="bg-white rounded-[2.5rem] p-8 shadow-xl shadow-slate-200 border border-slate-100">
+                                <h2 className="text-2xl font-bold text-slate-800 mb-2">Welcome Back</h2>
+                                <p className="text-slate-500 mb-8">Sign in to manage your services</p>
+                                
+                                <div className="space-y-4 mb-8">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5 ml-1">Email Address</label>
+                                        <input 
+                                            type="email" 
+                                            placeholder="student@university.edu"
+                                            className="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5 ml-1">Password</label>
+                                        <input 
+                                            type="password" 
+                                            placeholder="••••••••"
+                                            className="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                                        />
+                                    </div>
+                                </div>
+
+                                <button 
+                                    onClick={onAction}
+                                    className="w-full py-4 bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 active:scale-95 transition-all mb-4"
+                                >
+                                    Sign In
+                                </button>
+                                
+                                <div className="flex justify-between text-sm">
+                                    <button className="text-blue-600 font-semibold">Forgot Password?</button>
+                                    <button className="text-slate-400">Create Account</button>
+                                </div>
+                            </div>
+                        </div>
+                    );
+
+                case 'dashboard':
+                    return (
+                        <div className="h-full bg-slate-50 flex flex-col">
+                            <header className="p-6 bg-white flex justify-between items-center border-b border-slate-100">
+                                <div>
+                                    <p className="text-sm text-slate-500">Good Morning,</p>
+                                    <h2 className="text-xl font-bold text-slate-800">Alex Johnson</h2>
+                                </div>
+                                <div className="flex gap-2">
+                                    <button className="w-10 h-10 flex items-center justify-center bg-slate-50 rounded-xl relative">
+                                        <i className="fa-solid fa-bell text-slate-600 text-lg"></i>
+                                        <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+                                    </button>
+                                    <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center overflow-hidden">
+                                        <i className="fa-solid fa-user text-blue-600 text-xl"></i>
+                                    </div>
+                                </div>
+                            </header>
+
+                            <main className="flex-1 p-6 overflow-y-auto pb-24 no-scrollbar">
+                                <div className="bg-blue-600 rounded-[2rem] p-6 text-white shadow-xl shadow-blue-100 mb-8">
+                                    <p className="text-blue-100 opacity-80 text-sm mb-1">Total Balance Due</p>
+                                    <h3 className="text-3xl font-bold mb-4">$1,240.00</h3>
+                                    <div className="h-1 bg-white/20 rounded-full overflow-hidden mb-2">
+                                        <div className="w-2/3 h-full bg-white rounded-full"></div>
+                                    </div>
+                                    <p className="text-xs text-blue-100">Next due date: Oct 15, 2023</p>
+                                </div>
+
+                                <h4 className="font-bold text-slate-800 mb-4 ml-1">Quick Actions</h4>
+                                <div className="grid grid-cols-2 gap-4 mb-8">
+                                    {[
+                                        { iconClass: 'fa-solid fa-file-alt', label: 'Apply', color: 'bg-emerald-50 text-emerald-600' },
+                                        { iconClass: 'fa-solid fa-credit-card', label: 'Payment', color: 'bg-blue-50 text-blue-600' },
+                                        { iconClass: 'fa-regular fa-calendar', label: 'Bookings', color: 'bg-orange-50 text-orange-600' },
+                                        { iconClass: 'fa-solid fa-heart', label: 'Donor', color: 'bg-red-50 text-red-600' },
+                                    ].map((item, i) => (
+                                        <button key={i} className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col items-center gap-3 active:scale-95 transition-all">
+                                            <div className={`w-12 h-12 flex items-center justify-center rounded-2xl ${item.color}`}>
+                                                <i className={`text-xl ${item.iconClass}`}></i>
+                                            </div>
+                                            <span className="font-semibold text-slate-700 text-sm">{item.label}</span>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <h4 className="font-bold text-slate-800 mb-4 ml-1">Active Status</h4>
+                                <div className="space-y-3">
+                                    <div className="bg-white p-4 rounded-2xl border border-slate-100 flex items-center gap-4">
+                                        <div className="w-10 h-10 flex items-center justify-center bg-blue-50 text-blue-600 rounded-xl">
+                                            <i className="fa-regular fa-clock text-lg"></i>
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className="text-sm font-bold text-slate-800">Transcript Request</p>
+                                            <p className="text-xs text-slate-500">In Progress • Updated 2h ago</p>
+                                        </div>
+                                        <i className="fa-solid fa-chevron-right text-slate-300"></i>
+                                    </div>
+                                </div>
+                            </main>
+                        </div>
+                    );
+
+                case 'services':
+                    return (
+                        <div className="h-full bg-slate-50 flex flex-col">
+                            <header className="p-6 bg-white border-b border-slate-100">
+                                <h2 className="text-2xl font-bold text-slate-800">Services</h2>
+                                <p className="text-slate-500 text-sm">Select a service to apply</p>
+                            </header>
+
+                            <div className="p-6 space-y-4 overflow-y-auto no-scrollbar pb-24">
+                                {[
+                                    { title: 'Academic Transcript', fee: '$25.00', time: '3-5 Business Days' },
+                                    { title: 'Medium of Instruction', fee: '$10.00', time: '24 Hours' },
+                                    { title: 'Migration Certificate', fee: '$45.00', time: '10 Business Days' },
+                                    { title: 'Character Certificate', fee: 'Free', time: 'Instant' },
+                                ].map((service, i) => (
+                                    <div key={i} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between">
+                                        <div className="flex-1">
+                                            <h4 className="font-bold text-slate-800 mb-1">{service.title}</h4>
+                                            <div className="flex items-center gap-3 text-xs text-slate-500">
+                                                <span className="flex items-center gap-1.5"><i className="fa-regular fa-clock"></i> {service.time}</span>
+                                                <span className="px-2 py-0.5 bg-slate-100 rounded-full font-medium text-slate-700">{service.fee}</span>
+                                            </div>
+                                        </div>
+                                        <button className="px-5 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl active:scale-95 transition-all">
+                                            Apply
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    );
+
+                case 'payments':
+                    return (
+                        <div className="h-full bg-slate-50 flex flex-col">
+                            <header className="p-6 bg-white border-b border-slate-100">
+                                <h2 className="text-2xl font-bold text-slate-800">Payments</h2>
+                                <p className="text-slate-500 text-sm">Billing history & fees</p>
+                            </header>
+
+                            <div className="p-6 overflow-y-auto no-scrollbar pb-24">
+                                <div className="bg-slate-900 rounded-[2rem] p-6 text-white mb-8">
+                                    <div className="flex justify-between items-start mb-6">
+                                        <div>
+                                            <p className="text-slate-400 text-xs mb-1 uppercase tracking-wider">Current Semester</p>
+                                            <p className="font-bold">Fall 2023</p>
+                                        </div>
+                                        <i className="fa-solid fa-credit-card text-blue-500 text-2xl"></i>
+                                    </div>
+                                    <div className="mb-4">
+                                        <p className="text-slate-400 text-xs mb-1">Unpaid Amount</p>
+                                        <h3 className="text-3xl font-bold">$850.00</h3>
+                                    </div>
+                                    <button className="w-full py-3.5 bg-blue-600 rounded-xl font-bold text-sm shadow-lg shadow-blue-900/40 hover:bg-blue-500">Pay Now</button>
+                                </div>
+
+                                <h4 className="font-bold text-slate-800 mb-4 ml-1">Recent Transactions</h4>
+                                <div className="space-y-3">
+                                    {[
+                                        { title: 'Library Fine', date: 'Sep 12, 2023', amt: '-$5.00', status: 'completed' },
+                                        { title: 'Exam Fee', date: 'Sep 10, 2023', amt: '-$120.00', status: 'pending' },
+                                        { title: 'Tuition Installment', date: 'Aug 25, 2023', amt: '-$2,100.00', status: 'completed' },
+                                    ].map((tx, i) => (
+                                        <div key={i} className="bg-white p-4 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                            <div className="flex items-center gap-4">
+                                                <div className={`w-10 h-10 flex items-center justify-center rounded-xl ${tx.status === 'completed' ? 'bg-emerald-50 text-emerald-600' : 'bg-orange-50 text-orange-600'}`}>
+                                                    {tx.status === 'completed' ? <i className="fa-solid fa-check-circle text-lg"></i> : <i className="fa-regular fa-clock text-lg"></i>}
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-bold text-slate-800">{tx.title}</p>
+                                                    <p className="text-xs text-slate-400">{tx.date}</p>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-sm font-bold text-slate-800">{tx.amt}</p>
+                                                <p className={`text-[10px] font-bold uppercase tracking-tight ${tx.status === 'completed' ? 'text-emerald-500' : 'text-orange-500'}`}>{tx.status}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    );
+
+                case 'appointments':
+                    return (
+                        <div className="h-full bg-slate-50 flex flex-col">
+                            <header className="p-6 bg-white border-b border-slate-100">
+                                <h2 className="text-2xl font-bold text-slate-800">Appointments</h2>
+                                <p className="text-slate-500 text-sm">Consult with faculty or staff</p>
+                            </header>
+
+                            <div className="p-6 overflow-y-auto no-scrollbar pb-24">
+                                <div className="flex gap-2 overflow-x-auto pb-4 no-scrollbar">
+                                    {['Mon 18', 'Tue 19', 'Wed 20', 'Thu 21', 'Fri 22'].map((day, i) => (
+                                        <div key={i} className={`flex-shrink-0 w-16 h-20 rounded-2xl flex flex-col items-center justify-center gap-1 border ${i === 2 ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-white border-slate-100 text-slate-400'}`}>
+                                            <span className="text-[10px] uppercase font-bold">{day.split(' ')[0]}</span>
+                                            <span className="text-lg font-bold">{day.split(' ')[1]}</span>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <h4 className="font-bold text-slate-800 my-4 ml-1">Available Slots</h4>
+                                <div className="grid grid-cols-2 gap-3 mb-8">
+                                    {['09:00 AM', '10:30 AM', '01:00 PM', '02:30 PM', '04:00 PM', '05:30 PM'].map((time, i) => (
+                                        <button key={i} className="bg-white py-4 rounded-2xl border border-slate-100 text-sm font-bold text-slate-600 hover:border-blue-300 hover:bg-blue-50 transition-all active:scale-95">
+                                            {time}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <div className="bg-orange-50 border border-orange-100 rounded-[2rem] p-6">
+                                    <div className="flex items-center gap-3 text-orange-700 mb-2">
+                                        <i className="fa-solid fa-exclamation-circle text-lg"></i>
+                                        <span className="font-bold">Next Meeting</span>
+                                    </div>
+                                    <p className="text-sm text-orange-800/80 mb-4">Academic Advising with Prof. Sarah Mitchell</p>
+                                    <div className="flex items-center justify-between">
+                                        <div className="text-orange-900 font-bold text-xs uppercase tracking-wider">Tomorrow, 10:30 AM</div>
+                                        <button className="text-orange-700 text-xs font-bold underline">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+
+                case 'profile':
+                    return (
+                        <div className="h-full bg-slate-50 flex flex-col">
+                            <div className="h-40 bg-blue-600 relative overflow-hidden">
+                                <div className="absolute inset-0 opacity-20">
+                                    <div className="absolute -top-10 -left-10 w-40 h-40 bg-white rounded-full"></div>
+                                    <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-white rounded-full"></div>
+                                </div>
+                            </div>
+                            
+                            <div className="px-6 -mt-16 flex-1 flex flex-col pb-24 overflow-y-auto no-scrollbar">
+                                <div className="bg-white rounded-[2.5rem] p-6 shadow-xl shadow-slate-200 border border-slate-100 text-center mb-6">
+                                    <div className="w-24 h-24 bg-white rounded-[2rem] p-1 shadow-lg mx-auto -mt-16 mb-4">
+                                        <div className="w-full h-full bg-blue-100 rounded-[1.8rem] flex items-center justify-center overflow-hidden">
+                                            <i className="fa-solid fa-user text-blue-600 text-4xl"></i>
+                                        </div>
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-slate-800">Alex Johnson</h3>
+                                    <p className="text-blue-600 font-semibold text-sm mb-4">ID: 2023-ST-0482</p>
+                                    
+                                    <div className="flex justify-around border-t border-slate-50 pt-6">
+                                        <div>
+                                            <p className="text-xs text-slate-400 mb-1">CGPA</p>
+                                            <p className="font-bold text-slate-800">3.82</p>
+                                        </div>
+                                        <div className="w-px h-8 bg-slate-100"></div>
+                                        <div>
+                                            <p className="text-xs text-slate-400 mb-1">Semester</p>
+                                            <p className="font-bold text-slate-800">6th</p>
+                                        </div>
+                                        <div className="w-px h-8 bg-slate-100"></div>
+                                        <div>
+                                            <p className="text-xs text-slate-400 mb-1">Credits</p>
+                                            <p className="font-bold text-slate-800">80</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-6 pt-5 border-t border-slate-50 text-left">
+                                        <div className="flex justify-between items-end mb-2">
+                                            <span className="text-sm font-bold text-slate-800">Degree Progress</span>
+                                            <span className="text-sm font-bold text-blue-600">50%</span>
+                                        </div>
+                                        <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                            <div className="w-1/2 h-full bg-blue-600 rounded-full"></div>
+                                        </div>
+                                        <p className="text-[11px] font-medium text-slate-400 mt-2">80 of 160 Credits Completed (CSE)</p>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3 mb-8">
+                                    {[
+                                        { iconClass: 'fa-solid fa-user', label: 'Personal Information' },
+                                        { iconClass: 'fa-solid fa-graduation-cap', label: 'Academic Records' },
+                                        { iconClass: 'fa-solid fa-cog', label: 'App Settings' },
+                                    ].map((item, i) => (
+                                        <button key={i} className="w-full bg-white p-4 rounded-2xl border border-slate-100 flex items-center justify-between text-slate-700 hover:bg-slate-50 transition-colors">
+                                            <div className="flex items-center gap-4">
+                                                <div className="w-10 h-10 flex items-center justify-center bg-slate-50 rounded-xl text-slate-400">
+                                                    <i className={`text-lg ${item.iconClass}`}></i>
+                                                </div>
+                                                <span className="font-semibold text-sm">{item.label}</span>
+                                            </div>
+                                            <i className="fa-solid fa-chevron-right text-slate-300"></i>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <button className="mt-auto mb-8 w-full py-4 bg-red-50 text-red-600 font-bold rounded-2xl flex items-center justify-center gap-3 active:scale-95 transition-all">
+                                    <i className="fa-solid fa-sign-out-alt"></i>
+                                    Sign Out
+                                </button>
+                            </div>
+                        </div>
+                    );
+
+                default:
+                    return <div>Slide Placeholder</div>;
+            }
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
